@@ -28,10 +28,30 @@ PRESETS = {
         "weights": [0.50, 0.30, 0.20],
         "equity_mask": [True, True, False],
     },
-    "Nordic + Global Blend (80/20)": {
-        "tickers": ["VWCE.DE", "NOKIA.HE", "VOLV-B.ST", "EUNA.DE"],
-        "weights": [0.50, 0.20, 0.10, 0.20],
-        "equity_mask": [True, True, True, False],
+    "100% Global Growth (All-Equity)": {
+        "tickers": ["VWCE.DE", "EUNL.DE"],
+        "weights": [0.60, 0.40],
+        "equity_mask": [True, True],
+    },
+    "Nasdaq-100 Tech Tilt (90/10)": {
+        "tickers": ["SXRV.DE", "VWCE.DE", "EUNA.DE"],
+        "weights": [0.45, 0.45, 0.10],
+        "equity_mask": [True, True, False],
+    },
+    "Helsinki Blue-Chips + World (85/15)": {
+        "tickers": ["VWCE.DE", "KNEBV.HE", "NDA-FI.HE", "NESTE.HE", "EUNA.DE"],
+        "weights": [0.45, 0.15, 0.15, 0.10, 0.15],
+        "equity_mask": [True, True, True, True, False],
+    },
+    "Nordic Giants Blend (80/20)": {
+        "tickers": ["VWCE.DE", "NOKIA.HE", "VOLV-B.ST", "ERIC-B.ST", "EUNA.DE"],
+        "weights": [0.45, 0.15, 0.15, 0.05, 0.20],
+        "equity_mask": [True, True, True, True, False],
+    },
+    "European Core & Dividend (75/25)": {
+        "tickers": ["EXS1.DE", "EUNL.DE", "EUNA.DE"],
+        "weights": [0.40, 0.35, 0.25],
+        "equity_mask": [True, True, False],
     },
     "Conservative Cushion (50/50)": {
         "tickers": ["VWCE.DE", "EUNA.DE"],
