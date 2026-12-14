@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 CRISIS_WINDOWS = {
-    "2020 COVID-19 Crash": ("2020-02-01", "2020-12-31"),
+    "2020 COVID-19 Crash": ("2020-02-01", "2021-06-30"),
     "2022 Inflation & Rate-Hike Slump": ("2022-01-01", "2024-06-30"),
 }
 
