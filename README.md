@@ -1,5 +1,7 @@
 # Euro & Nordic Portfolio Stress-Tester & Monte Carlo Simulator
 
+**Live Web App:** https://euro-portfolio-stress-tester-aicc786yea2tgrymym9nse.streamlit.app/
+
 A quantitative portfolio simulation and risk-analysis engine built in Python. Designed to model multi-asset allocation strategies, historical market drawdowns, and long-term compounding for European retail investors using Euro-denominated UCITS ETFs and Nordic equities.
 
 ---
@@ -11,9 +13,10 @@ This tool acts as a quantitative "flight simulator" for personal capital—allow
 
 ---
 
-## Current Capabilities (v0.5)
+## Current Capabilities (v1.0)
+- **Interactive Web Dashboard (`app.py`):** Mobile-responsive Streamlit + Plotly interface with portfolio presets, real-time parameter sliders (lump sum, monthly DCA, horizon, simulation count), and interactive probability cone and drawdown charts.
 - **Multi-Currency Market Data & Caching:** Automated retrieval of historical daily closing prices via `yfinance` across European UCITS ETFs (`.DE`) and Nordic equities (`.HE`, `.ST`), with automatic FX normalization into Euros (`EUR/SEK`, `EUR/USD`) and 24-hour local CSV caching (`data_cache/`).
-- **Correlated Multi-Asset Monte Carlo Engine:** Uses Cholesky decomposition ($L L^T = \Sigma$) to simulate 1,000 correlated 10-year asset trajectories with monthly Dollar-Cost Averaging (DCA), tracking allocation drift and comparing **Unrebalanced ("Buy & Drift")** vs. **6-Month Periodic Rebalancing**.
+- **Correlated Multi-Asset Monte Carlo Engine:** Uses Cholesky decomposition ($L L^T = \Sigma$) to simulate up to 1,000 correlated asset trajectories with monthly Dollar-Cost Averaging (DCA), tracking allocation drift and comparing **Unrebalanced ("Buy & Drift")** vs. **6-Month Periodic Rebalancing**.
 - **Historical Crisis Stress-Testing:** Replays historical crash windows (`2020 COVID-19 Crash` and `2022 Inflation & Rate-Hike Slump`) to compute exact Maximum Drawdown (`MaxDD`), days to trough, and recovery timelines.
 - **Automated Math Verification:** Includes an offline `pytest` suite (`tests/test_math.py`) validating simulation shapes, DCA cash accounting, drawdown math, and dynamic equity drift tracking.
 
@@ -40,7 +43,7 @@ This tool acts as a quantitative "flight simulator" for personal capital—allow
 ├── tests/
 │   └── test_math.py         # Offline pytest suite for financial & statistical math
 ├── data_cache/              # Git-ignored local CSV price cache (24h TTL)
-├── simulator.py             # Standalone v0.5 CLI runner & dual-panel visualization
+├── app.py                   # Interactive v1.0 Streamlit + Plotly web dashboard
+├── simulator.py             # Standalone CLI runner & matplotlib visualization
 ├── requirements.txt         # Project dependencies
 └── README.md
-├── app.py                   # Interactive v1.0 Streamlit + Plotly web dashboard
