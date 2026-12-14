@@ -8,8 +8,7 @@ from engine.stress_test import CRISIS_WINDOWS, run_historical_stress_test
 tickers = ["VWCE.DE", "NOKIA.HE", "VOLV-B.ST", "EUNA.DE"]
 weights = np.array([0.50, 0.20, 0.10, 0.20])
 equity_mask = [True, True, True, False]  # First 3 are stocks (80%), last is bonds (20%)
-print("Loading Euro UCITS market data...")
-# 'max' captures full history back to 2019 (includes both 2020 COVID & 2022 inflation crashes)
+print("Loading v0.5 Nordic & Euro UCITS market data (with FX normalization)...")# 'max' captures full history back to 2019 (includes both 2020 COVID & 2022 inflation crashes)
 prices = fetch_aligned_prices(tickers, period="max")
 
 # ==========================================
@@ -84,7 +83,7 @@ ax1.fill_between(
 ax1.plot(med_no_rebal, color="#e67e22", linewidth=2.5, label="Unrebalanced Median (Drift)")
 ax1.plot(med_rebal, color="#00ffcc", linewidth=2.5, linestyle="--", label="Rebalanced Every 6 Mo (Median)")
 ax1.plot(cash, color="#f1c40f", linestyle=":", linewidth=2, label="Total Cash Contributed")
-ax1.set_title("v0.3 Cholesky Multi-Asset Simulation (1,000 Runs): Drift vs. 6-Month Rebalancing")
+ax1.set_title("v0.5 Cholesky Multi-Asset Simulation (1,000 Runs): Drift vs. 6-Month Rebalancing")
 ax1.set_xlabel("Trading Days (252 days = 1 Year)")
 ax1.set_ylabel("Portfolio Value (€)")
 ax1.legend()
