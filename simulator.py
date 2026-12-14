@@ -5,9 +5,9 @@ from engine.data_loader import fetch_aligned_prices
 from engine.monte_carlo import run_rebalance_comparison
 from engine.stress_test import CRISIS_WINDOWS, run_historical_stress_test
 
-tickers = ["VWCE.DE", "EUNL.DE", "EUNA.DE"]
-weights = np.array([0.50, 0.30, 0.20])  # Target: 80% Stocks / 20% Bonds
-
+tickers = ["VWCE.DE", "NOKIA.HE", "VOLV-B.ST", "EUNA.DE"]
+weights = np.array([0.50, 0.20, 0.10, 0.20])
+equity_mask = [True, True, True, False]  # First 3 are stocks (80%), last is bonds (20%)
 print("Loading Euro UCITS market data...")
 # 'max' captures full history back to 2019 (includes both 2020 COVID & 2022 inflation crashes)
 prices = fetch_aligned_prices(tickers, period="max")
@@ -23,6 +23,7 @@ results = run_rebalance_comparison(
     monthly_contribution=200,
     years=10,
     num_simulations=1000,
+    equity_mask=equity_mask,
 )
 
 med_no_rebal = np.percentile(results["no_rebal_paths"], 50, axis=1)

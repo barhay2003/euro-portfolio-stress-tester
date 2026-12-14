@@ -68,3 +68,30 @@ def test_historical_stress_test_exact_drawdown_and_recovery():
     assert res["days_to_trough"] == 1
     assert res["recovery_days"] == 2
     assert res["recovery_date"] == "2020-02-24"
+
+
+def test_equity_mask_tracks_drift_across_arbitrary_asset_counts():
+    dates = pd.bdate_range("2020-01-01", periods=200)
+    t = np.arange(200)
+    # Distinct positive-definite price paths where 3 equities strongly outgrow 1 flat bond
+    prices = pd.DataFrame(
+        {
+            "E1": 100.0 * np.cumprod(1.0 + 0.0015 + 0.002 * np.sin(t)),
+            "E2": 100.0 * np.cumprod(1.0 + 0.0014 + 0.002 * np.cos(t)),
+            "E3": 100.0 * np.cumprod(1.0 + 0.0016 + 0.002 * np.sin(2 * t)),
+            "B1": 100.0 * np.cumprod(1.0 + 0.0002 * np.cos(3 * t)),
+        },
+        index=dates,
+    )
+    weights = np.array([0.40, 0.25, 0.15, 0.20])  # 80% equities
+
+    res = run_rebalance_comparison(
+        prices=prices,
+        weights=weights,
+        years=1,
+        num_simulations=40,
+        equity_mask=[True, True, True, False],
+    )
+
+    assert 0.0 <= res["median_final_equity_share"] <= 1.0
+    assert res["median_final_equity_share"] > 0.80  # Equities outgrew bonds, so share drifted above 80%
