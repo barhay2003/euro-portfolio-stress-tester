@@ -10,36 +10,18 @@ st.set_page_config(
     page_title="Euro Portfolio Stress-Tester",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="collapsed",
 )
 
-# Tighten mobile padding & make metric cards compact on small screens
-st.markdown(
-    """
-    <style>
-    .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 1.5rem;
-        padding-left: 0.9rem;
-        padding-right: 0.9rem;
-    }
-    [data-testid="stMetricValue"] {
-        font-size: 1.35rem;
-    }
-    [data-testid="stMetricLabel"] {
-        font-size: 0.8rem;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
+st.title("🇪🇺 Euro & Nordic Portfolio Stress-Tester")
+st.caption(
+    "Monte Carlo Cholesky simulation, 6-month rebalancing & historical crisis replay in EUR (€)"
 )
 
-st.markdown("### 🇪🇺 Euro & Nordic Portfolio Stress-Tester")
-st.caption("Correlated Monte Carlo simulation & historical crisis replay in EUR (€)")
+# ==========================================
+# SIDEBAR: Portfolio Presets & Parameters
+# ==========================================
+st.sidebar.header("1. Portfolio Recipe")
 
-# ==========================================
-# MOBILE-FRIENDLY CONTROLS (ON MAIN SCREEN)
-# ==========================================
 PRESETS = {
     "Balanced Euro UCITS (80/20)": {
         "tickers": ["VWCE.DE", "EUNL.DE", "EUNA.DE"],
@@ -78,23 +60,22 @@ PRESETS = {
     },
 }
 
-preset_name = st.selectbox("Portfolio Strategy", list(PRESETS.keys()))
+preset_name = st.sidebar.selectbox("Choose a Preset", list(PRESETS.keys()))
 preset = PRESETS[preset_name]
+
 tickers = preset["tickers"]
 weights = np.array(preset["weights"])
 equity_mask = preset["equity_mask"]
 
-alloc_summary = " · ".join(f"`{t}` {w:.0%}" for t, w in zip(tickers, weights))
-st.markdown(f"**Mix:** {alloc_summary}")
+st.sidebar.markdown("**Current Allocation:**")
+for t, w in zip(tickers, weights):
+    st.sidebar.write(f"- `{t}`: **{w:.0%}**")
 
-with st.expander("⚙️ Adjust Lump Sum, Monthly DCA & Horizon", expanded=False):
-    col_a, col_b = st.columns(2)
-    with col_a:
-        initial_capital = st.slider("Initial Lump Sum (€)", 1000, 50000, 5000, step=1000)
-        years = st.slider("Horizon (Years)", 3, 25, 15)
-    with col_b:
-        monthly_dca = st.slider("Monthly DCA (€)", 0, 2000, 200, step=50)
-        num_sims = st.select_slider("Monte Carlo Runs", options=[250, 500, 1000], value=500)
+st.sidebar.header("2. Simulation Settings")
+initial_capital = st.sidebar.slider("Initial Lump Sum (€)", 1000, 50000, 5000, step=1000)
+monthly_dca = st.sidebar.slider("Monthly Contribution (€)", 0, 2000, 200, step=50)
+years = st.sidebar.slider("Horizon (Years)", 3, 25, 10)
+num_sims = st.sidebar.select_slider("Monte Carlo Runs", options=[250, 500, 1000], value=500)
 
 # ==========================================
 # DATA & ENGINE EXECUTION
@@ -103,7 +84,7 @@ with st.expander("⚙️ Adjust Lump Sum, Monthly DCA & Horizon", expanded=False
 def load_cached_market_data(ticker_list: tuple[str, ...]):
     return fetch_aligned_prices(list(ticker_list), period="max")
 
-with st.spinner("Running simulation in EUR..."):
+with st.spinner("Loading market data & converting currencies to EUR..."):
     prices = load_cached_market_data(tuple(tickers))
 
 results = run_rebalance_comparison(
@@ -124,34 +105,32 @@ cash = results["cash_contributed"]
 days = np.arange(len(med_rebal))
 
 # ==========================================
-# COMPACT 2x2 KPI GRID FOR MOBILE & DESKTOP
+# TOP KPI METRICS
 # ==========================================
-r1_c1, r1_c2 = st.columns(2)
-r1_c1.metric("Total Cash Put In", f"€{cash[-1]:,.0f}")
-r1_c2.metric(
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Total Cash Put In", f"€{cash[-1]:,.0f}")
+c2.metric(
     "Median (6-Mo Rebalanced)",
     f"€{med_rebal[-1]:,.0f}",
     f"+€{med_rebal[-1] - cash[-1]:,.0f} gain",
 )
-
-r2_c1, r2_c2 = st.columns(2)
-r2_c1.metric(
+c3.metric(
     "Median (Buy & Drift)",
     f"€{med_no_rebal[-1]:,.0f}",
     f"+€{med_no_rebal[-1] - cash[-1]:,.0f} gain",
 )
 target_eq = sum(w for w, is_eq in zip(weights, equity_mask) if is_eq)
-r2_c2.metric(
+c4.metric(
     "Unrebalanced Stock %",
     f"{results['median_final_equity_share']:.1%}",
-    f"Target {target_eq:.0%}",
+    f"Target was {target_eq:.0%}",
     delta_color="inverse",
 )
 
 # ==========================================
-# CHART 1: Mobile-Tuned Plotly Monte Carlo Cone
+# CHART 1: Interactive Plotly Monte Carlo Cone
 # ==========================================
-st.subheader(f"{years}-Year Projection ({num_sims} Runs)")
+st.subheader(f"{years}-Year Forward Monte Carlo Projection ({num_sims} Runs)")
 
 fig_mc = go.Figure()
 
@@ -163,7 +142,7 @@ fig_mc.add_trace(
         fillcolor="rgba(0, 212, 170, 0.15)",
         line=dict(color="rgba(255,255,255,0)"),
         hoverinfo="skip",
-        name="10th–90th % Cone",
+        name="10th–90th % Cone (Rebalanced)",
     )
 )
 
@@ -173,7 +152,7 @@ fig_mc.add_trace(
         y=med_no_rebal,
         mode="lines",
         line=dict(color="#f39c12", width=2.5),
-        name="Buy & Drift",
+        name="Unrebalanced Median (Drift)",
     )
 )
 
@@ -183,7 +162,7 @@ fig_mc.add_trace(
         y=med_rebal,
         mode="lines",
         line=dict(color="#00d4aa", width=2.5, dash="dash"),
-        name="6-Mo Rebalanced",
+        name="Rebalanced Every 6 Mo (Median)",
     )
 )
 
@@ -193,32 +172,24 @@ fig_mc.add_trace(
         y=cash,
         mode="lines",
         line=dict(color="#95a5a6", width=2, dash="dot"),
-        name="Cash Put In",
+        name="Total Cash Contributed",
     )
 )
 
 fig_mc.update_layout(
-    xaxis_title="Trading Days (252 = 1 Yr)",
-    yaxis_title="Value (€)",
+    xaxis_title="Trading Days (252 days = 1 Year)",
+    yaxis_title="Portfolio Value (€)",
     hovermode="x unified",
     template="plotly_dark",
-    height=360,
-    margin=dict(l=5, r=5, t=45, b=10),
-    legend=dict(
-        orientation="h",
-        yanchor="bottom",
-        y=1.02,
-        xanchor="left",
-        x=0,
-        font=dict(size=11),
-    ),
+    height=430,
+    margin=dict(l=10, r=10, t=20, b=10),
 )
-st.plotly_chart(fig_mc, width="stretch", config={"displayModeBar": False})
+st.plotly_chart(fig_mc, width="stretch")
 
 # ==========================================
 # CHART 2: Historical Crisis Stress-Tests
 # ==========================================
-st.subheader("Historical Crisis Replay (€10k Start)")
+st.subheader("Historical Crisis Stress-Tests (€10,000 Starting Value)")
 
 fig_dd = go.Figure()
 crisis_cols = st.columns(len(CRISIS_WINDOWS))
@@ -233,16 +204,16 @@ for idx, (crisis_name, (start_dt, end_dt)) in enumerate(CRISIS_WINDOWS.items()):
         initial_capital=10000.0,
     )
     rec_label = (
-        f"{res['recovery_days']} days ({res['recovery_date']})"
+        f"{res['recovery_days']} trading days ({res['recovery_date']})"
         if res["recovery_days"] is not None
-        else "Unrecovered in window"
+        else "Not recovered in window"
     )
     with crisis_cols[idx]:
         st.info(
             f"**{crisis_name}**\n\n"
-            f"- **Max Drop:** `{res['max_drawdown']:.1%}` ({res['days_to_trough']}d to bottom)\n"
-            f"- **€10k Low:** `€{res['trough_value']:,.0f}`\n"
-            f"- **Recovery:** {rec_label}"
+            f"- **Max Drawdown:** `{res['max_drawdown']:.2%}` (in {res['days_to_trough']} days)\n"
+            f"- **Peak → Trough:** `€{res['peak_value']:,.0f}` → `€{res['trough_value']:,.0f}`\n"
+            f"- **Recovery Time:** {rec_label}"
         )
 
     fig_dd.add_trace(
@@ -256,19 +227,11 @@ for idx, (crisis_name, (start_dt, end_dt)) in enumerate(CRISIS_WINDOWS.items()):
     )
 
 fig_dd.update_layout(
-    xaxis_title="Days Since Crisis Start",
-    yaxis_title="Drawdown (%)",
+    xaxis_title="Trading Days Since Crisis Window Start",
+    yaxis_title="Drawdown from Peak (%)",
     hovermode="x unified",
     template="plotly_dark",
-    height=310,
-    margin=dict(l=5, r=5, t=45, b=10),
-    legend=dict(
-        orientation="h",
-        yanchor="bottom",
-        y=1.02,
-        xanchor="left",
-        x=0,
-        font=dict(size=11),
-    ),
+    height=350,
+    margin=dict(l=10, r=10, t=20, b=10),
 )
-st.plotly_chart(fig_dd, width="stretch", config={"displayModeBar": False})
+st.plotly_chart(fig_dd, width="stretch")
