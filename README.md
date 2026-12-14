@@ -25,7 +25,7 @@ This tool acts as a quantitative "flight simulator" for personal capital—allow
 - [x] **v0.3 — Multi-Asset Correlated Simulation:** Cholesky decomposition for independent asset path generation with a 6-month periodic rebalancing toggle (`ON` vs. `OFF`).
 - [x] **v0.4 — Historical Stress-Testing:** Maximum drawdown (`MaxDD`) and time-to-recovery analysis across historical crisis windows (`2020 COVID-19` & `2022 Inflation`).
 - [x] **v0.5 — Nordic Equities, FX Normalization & Caching:** Support for Helsinki (`.HE`) and Stockholm (`.ST`) tickers with automatic `EUR` FX conversion, local CSV caching, and `pytest` math verification.
-- [ ] **v1.0 — Interactive Web Application:** Interactive, mobile-responsive Streamlit + Plotly dashboard (`app.py`) deployed live.
+- [x] **v1.0 — Interactive Web Application:** Interactive, mobile-responsive Streamlit + Plotly dashboard (`app.py`) deployed live.
 - [ ] **v2.0 — AI Risk & Rebalancing Copilot:** Structured LLM analysis layer that explains portfolio concentration risk, currency exposure, and drawdown sensitivity in plain language.
 
 ---
@@ -43,3 +43,4 @@ This tool acts as a quantitative "flight simulator" for personal capital—allow
 ├── simulator.py             # Standalone v0.5 CLI runner & dual-panel visualization
 ├── requirements.txt         # Project dependencies
 └── README.md
+├── app.py                   # Interactive v1.0 Streamlit + Plotly web dashboard
